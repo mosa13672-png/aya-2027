@@ -61,7 +61,7 @@
 </head>
 <body>
   <div class="viewer" id="viewer">
-    <img id="pageImg" src="1.jpg" alt="صفحة ١" />
+    <img id="pageImg" src="(الغلاف - أريد كل أعوامي برفقتك).jpeg" alt="صفحة ١" />
   </div>
 
   <div class="controls">
@@ -72,13 +72,13 @@
 
   <script>
     const pages = [
-      { src: "1.jpg", label: "الغلاف" },
-      { src: "2.jpg", label: "إهداء" },
-      { src: "3.jpg", label: "ها هو العام يتهيأ للرحيل" },
-      { src: "4.jpg", label: "أتعلمين يا حبيبتي؟" },
-      { src: "5.jpg", label: "أنتِ أملي" },
-      { src: "6.jpg", label: "أحب أمنياتي" },
-      { src: "7.jpg", label: "ختامًا" }
+      { src: "(الغلاف - أريد كل أعوامي برفقتك).jpeg", label: "الغلاف" },
+      { src: "(إهداء).jpeg", label: "إهداء" },
+      { src: "ها هو العام يتهيأ للرحيل.jpeg", label: "ها هو العام يتهيأ للرحيل" },
+      { src: "أتعلمين يا حبيبتي.jpeg", label: "أتعلمين يا حبيبتي؟" },
+      { src: "أنتِ أملي.jpeg", label: "أنتِ أملي" },
+      { src: "أحب أمنياتي.jpeg", label: "أحب أمنياتي" },
+      { src: "ختامًا.jpeg", label: "ختامًا" }
     ];
     const arDigits = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
     const toAr = n => String(n).replace(/\d/g, d => arDigits[d]);
@@ -91,7 +91,7 @@
     const viewer = document.getElementById("viewer");
 
     function render() {
-      img.src = pages[idx].src;
+      img.src = encodeURI(pages[idx].src);
       img.alt = pages[idx].label;
       counter.textContent = `${toAr(idx + 1)} / ${toAr(pages.length)} — ${pages[idx].label}`;
       prevBtn.disabled = idx === 0;
