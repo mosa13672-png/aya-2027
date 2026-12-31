@@ -2,14 +2,25 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بريد حب إلى آية — ٢٠٢٧</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes" />
+  <title>إلى آية — ٢٠٢٧</title>
   <style>
+    :root {
+      --bg-1: #160b0e;
+      --bg-2: #2d1118;
+      --accent: #d94862;
+      --accent-2: #ff8fa3;
+      --glass: rgba(255, 244, 246, 0.08);
+      --border: rgba(255, 214, 222, 0.18);
+      --text: #fff5f7;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       min-height: 100dvh;
-      background: #1b1312;
-      color: #f6ebe6;
+      background: radial-gradient(circle at 50% 20%, var(--bg-2), var(--bg-1) 72%);
+      color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       display: flex;
       flex-direction: column;
@@ -17,86 +28,438 @@
       justify-content: center;
       padding: 16px;
       gap: 14px;
+      overflow-x: hidden;
+      position: relative;
     }
-    .viewer {
+
+    /* خلفية القلوب المتحركة */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(255, 120, 148, 0.28);
+      animation: floatHeart linear infinite;
+      filter: blur(0.3px);
+      user-select: none;
+    }
+
+    @keyframes floatHeart {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.75; }
+      80% { opacity: 0.55; }
+      100% {
+        transform: translateY(-115dvh) translateX(var(--drift, 28px)) scale(1.25) rotate(22deg);
+        opacity: 0;
+      }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .title-wrap h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .title-wrap p {
+      font-size: 12px;
+      color: #ffd6de;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .zoom-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover { background: rgba(217, 72, 98, 0.35); }
+    .icon-btn:active { transform: scale(0.94); }
+
+    .zoom-label {
+      min-width: 46px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-2);
+    }
+
+    .stage {
       position: relative;
       width: 100%;
-      max-width: 430px;
       aspect-ratio: 3 / 4;
-      border-radius: 18px;
+      border-radius: 22px;
       overflow: hidden;
-      background: #2a1d1b;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      touch-action: pan-y;
+      background: rgba(20, 9, 12, 0.85);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 143, 163, 0.08);
+      touch-action: none;
+      cursor: grab;
     }
-    .viewer img {
+
+    .stage.zoomed { cursor: grab; }
+    .stage.dragging { cursor: grabbing; }
+
+    .stage img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
+      transform-origin: center center;
+      transition: transform 0.18s ease-out, opacity 0.25s ease;
       user-select: none;
       -webkit-user-drag: none;
+      pointer-events: none;
     }
+
+    .stage.dragging img { transition: none; }
+
+    .hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 8, 11, 0.72);
+      border: 1px solid rgba(255, 214, 222, 0.2);
+      color: #ffe6eb;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    .error-box {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(24, 9, 13, 0.92);
+    }
+
+    .error-box.show { display: flex; }
+
     .controls {
       width: 100%;
-      max-width: 430px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
-    button {
-      background: #7d2935;
-      color: #fff6f4;
+
+    .nav-btn {
+      flex: 1;
+      padding: 12px 14px;
       border: none;
-      border-radius: 12px;
-      padding: 11px 18px;
-      font-size: 15px;
-      font-weight: 600;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #c93b5b, #8b1e36);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 10px 24px rgba(139, 30, 54, 0.35);
+      transition: transform 0.15s ease, opacity 0.2s ease;
     }
-    button:disabled { opacity: 0.35; cursor: default; }
-    .counter { font-size: 14px; opacity: 0.9; }
+
+    .nav-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .nav-btn:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
+
+    .counter {
+      min-width: 92px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 214, 222, 0.28);
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
   </style>
 </head>
 <body>
-  <div class="viewer" id="viewer">
-    <img id="pageImg" src="(الغلاف - أريد كل أعوامي برفقتك).jpeg" alt="صفحة ١" />
-  </div>
+  <div class="hearts-bg" id="heartsBg" aria-hidden="true"></div>
 
-  <div class="controls">
-    <button id="prevBtn" type="button">السابق</button>
-    <span class="counter" id="counter">١ / ٧</span>
-    <button id="nextBtn" type="button">التالي</button>
-  </div>
+  <main class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1 id="pageTitle">الغلاف - أريد كل أعوامي برفقتك</h1>
+        <p>٢٠٢٧ • اسحب للتنقل أو كبّر للقراءة</p>
+      </div>
+      <div class="zoom-tools">
+        <button class="icon-btn" id="zoomOut" type="button" title="تصغير">-</button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button class="icon-btn" id="zoomIn" type="button" title="تكبير">+</button>
+        <button class="icon-btn" id="zoomReset" type="button" title="إعادة ضبط">↺</button>
+      </div>
+    </header>
+
+    <section class="stage" id="stage">
+      <img id="pageImg" src="1.jpg.jpeg" alt="الغلاف" />
+      <div class="hint" id="hint">ضغطة مزدوجة أو عجلة الماوس للتكبير</div>
+      <div class="error-box" id="errorBox">
+        <p id="errorText">تعذر تحميل الصفحة</p>
+        <button class="nav-btn" id="retryBtn" type="button" style="flex:0;">إعادة المحاولة</button>
+      </div>
+    </section>
+
+    <nav class="controls">
+      <button class="nav-btn" id="prevBtn" type="button">السابق</button>
+      <div class="counter" id="counter">١ / ٧</div>
+      <button class="nav-btn" id="nextBtn" type="button">التالي</button>
+    </nav>
+
+    <div class="dots" id="dots"></div>
+  </main>
 
   <script>
-   const pages = [
+    const pages = [
       { src: "1.jpg.jpeg", label: "الغلاف - أريد كل أعوامي برفقتك" },
       { src: "2.jpg.jpeg", label: "إهداء" },
       { src: "3.jpg.jpeg", label: "ها هو العام يتهيأ للرحيل" },
       { src: "4.jpg.jpeg", label: "أتعلمين يا حبيبتي" },
-      { src: "5.jpg.jpeg", label: "نتِ أملي" },
+      { src: "5.jpg.jpeg", label: "أنتِ أملي" },
       { src: "6.jpg.jpeg", label: "أحب أمنياتي" },
       { src: "7.jpg.jpeg", label: "ختامًا" }
     ];
+
     const arDigits = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
     const toAr = n => String(n).replace(/\d/g, d => arDigits[d]);
 
+    const heartsBg = document.getElementById("heartsBg");
+    const heartGlyphs = ["♥", "♡", "❤", "❥"];
+    for (let i = 0; i < 22; i++) {
+      const h = document.createElement("span");
+      h.className = "heart";
+      h.textContent = heartGlyphs[i % heartGlyphs.length];
+      h.style.left = `${Math.random() * 100}%`;
+      h.style.fontSize = `${14 + Math.random() * 22}px`;
+      h.style.animationDuration = `${9 + Math.random() * 10}s`;
+      h.style.animationDelay = `${-Math.random() * 14}s`;
+      h.style.setProperty("--drift", `${(Math.random() - 0.5) * 90}px`);
+      heartsBg.appendChild(h);
+    }
+
     let idx = 0;
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let lastTap = 0;
+
+    const stage = document.getElementById("stage");
     const img = document.getElementById("pageImg");
+    const pageTitle = document.getElementById("pageTitle");
     const counter = document.getElementById("counter");
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
-    const viewer = document.getElementById("viewer");
+    const dotsEl = document.getElementById("dots");
+    const zoomLabel = document.getElementById("zoomLabel");
+    const errorBox = document.getElementById("errorBox");
+    const errorText = document.getElementById("errorText");
+    const hint = document.getElementById("hint");
+
+    function clampPan() {
+      const maxX = Math.max(0, (stage.clientWidth * (scale - 1)) / 2);
+      const maxY = Math.max(0, (stage.clientHeight * (scale - 1)) / 2);
+      tx = Math.max(-maxX, Math.min(maxX, tx));
+      ty = Math.max(-maxY, Math.min(maxY, ty));
+    }
+
+    function applyTransform() {
+      clampPan();
+      img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+      stage.classList.toggle("zoomed", scale > 1);
+    }
+
+    function setZoom(nextScale, clientX, clientY) {
+      const clamped = Math.max(1, Math.min(3.5, nextScale));
+      if (clamped === 1) {
+        scale = 1;
+        tx = 0;
+        ty = 0;
+      } else {
+        if (clientX != null && clientY != null) {
+          const rect = stage.getBoundingClientRect();
+          const cx = clientX - rect.left - rect.width / 2;
+          const cy = clientY - rect.top - rect.height / 2;
+          const ratio = clamped / scale;
+          tx = tx * ratio - cx * (ratio - 1);
+          ty = ty * ratio - cy * (ratio - 1);
+        }
+        scale = clamped;
+      }
+      applyTransform();
+    }
+
+    function buildDots() {
+      dotsEl.innerHTML = "";
+      pages.forEach((p, i) => {
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = "dot" + (i === idx ? " active" : "");
+        d.title = p.label;
+        d.addEventListener("click", () => { idx = i; render(); });
+        dotsEl.appendChild(d);
+      });
+    }
 
     function render() {
-      img.src = encodeURI(pages[idx].src);
-      img.alt = pages[idx].label;
-      counter.textContent = `${toAr(idx + 1)} / ${toAr(pages.length)} — ${pages[idx].label}`;
+      const p = pages[idx];
+      scale = 1; tx = 0; ty = 0;
+      applyTransform();
+      errorBox.classList.remove("show");
+      img.style.opacity = "0.35";
+      img.src = `${p.src}?v=2027`;
+      img.alt = p.label;
+      pageTitle.textContent = p.label;
+      counter.textContent = `${toAr(idx + 1)} / ${toAr(pages.length)}`;
       prevBtn.disabled = idx === 0;
       nextBtn.disabled = idx === pages.length - 1;
+      buildDots();
     }
+
+    img.addEventListener("load", () => {
+      img.style.opacity = "1";
+      errorBox.classList.remove("show");
+    });
+
+    img.addEventListener("error", () => {
+      img.style.opacity = "0";
+      errorText.textContent = `مش قادر أحمّل ${pages[idx].src}`;
+      errorBox.classList.add("show");
+    });
+
+    document.getElementById("retryBtn").addEventListener("click", render);
+    document.getElementById("zoomIn").addEventListener("click", () => setZoom(scale + 0.5));
+    document.getElementById("zoomOut").addEventListener("click", () => setZoom(scale - 0.5));
+    document.getElementById("zoomReset").addEventListener("click", () => setZoom(1));
+
+    stage.addEventListener("wheel", e => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.35 : -0.35;
+      setZoom(scale + delta, e.clientX, e.clientY);
+    }, { passive: false });
+
+    stage.addEventListener("pointerdown", e => {
+      if (e.target.closest("button")) return;
+      const now = Date.now();
+      if (now - lastTap < 280) {
+        if (scale > 1) setZoom(1);
+        else setZoom(2.2, e.clientX, e.clientY);
+        lastTap = 0;
+        return;
+      }
+      lastTap = now;
+
+      isDragging = true;
+      stage.classList.add("dragging");
+      dragStartX = e.clientX - tx;
+      dragStartY = e.clientY - ty;
+      stage.setPointerCapture(e.pointerId);
+    });
+
+    stage.addEventListener("pointermove", e => {
+      if (!isDragging || scale <= 1) return;
+      tx = e.clientX - dragStartX;
+      ty = e.clientY - dragStartY;
+      applyTransform();
+    });
+
+    stage.addEventListener("pointerup", e => {
+      if (!isDragging) return;
+      isDragging = false;
+      stage.classList.remove("dragging");
+
+      if (scale === 1) {
+        const rect = stage.getBoundingClientRect();
+        const dx = (e.clientX - rect.left - rect.width / 2) - dragStartX;
+        if (Math.abs(dx) > 45) {
+          if (dx < 0 && idx < pages.length - 1) { idx++; render(); }
+          if (dx > 0 && idx > 0) { idx--; render(); }
+        }
+      }
+    });
 
     prevBtn.addEventListener("click", () => { if (idx > 0) { idx--; render(); } });
     nextBtn.addEventListener("click", () => { if (idx < pages.length - 1) { idx++; render(); } });
@@ -104,16 +467,12 @@
     document.addEventListener("keydown", e => {
       if (e.key === "ArrowRight" && idx > 0) { idx--; render(); }
       if (e.key === "ArrowLeft" && idx < pages.length - 1) { idx++; render(); }
+      if (e.key === "+" || e.key === "=") setZoom(scale + 0.4);
+      if (e.key === "-") setZoom(scale - 0.4);
+      if (e.key === "0") setZoom(1);
     });
 
-    let startX = 0;
-    viewer.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
-    viewer.addEventListener("touchend", e => {
-      const dx = e.changedTouches[0].clientX - startX;
-      if (Math.abs(dx) < 40) return;
-      if (dx < 0 && idx < pages.length - 1) { idx++; render(); }
-      if (dx > 0 && idx > 0) { idx--; render(); }
-    }, { passive: true });
+    setTimeout(() => { if (hint) hint.style.opacity = "0.45"; }, 4500);
 
     render();
   </script>
