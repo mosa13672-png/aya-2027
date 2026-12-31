@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بريد حب إلى آية — ٢٠٢٧</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      background: #1b1312;
+      color: #f6ebe6;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 14px;
+    }
+    .viewer {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #2a1d1b;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      touch-action: pan-y;
+    }
+    .viewer img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .controls {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    button {
+      background: #7d2935;
+      color: #fff6f4;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.35; cursor: default; }
+    .counter { font-size: 14px; opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="viewer" id="viewer">
+    <img id="pageImg" src="1.jpg" alt="صفحة ١" />
+  </div>
+
+  <div class="controls">
+    <button id="prevBtn" type="button">السابق</button>
+    <span class="counter" id="counter">١ / ٧</span>
+    <button id="nextBtn" type="button">التالي</button>
+  </div>
+
+  <script>
+    const pages = [
+      { src: "1.jpg", label: "الغلاف" },
+      { src: "2.jpg", label: "إهداء" },
+      { src: "3.jpg", label: "ها هو العام يتهيأ للرحيل" },
+      { src: "4.jpg", label: "أتعلمين يا حبيبتي؟" },
+      { src: "5.jpg", label: "أنتِ أملي" },
+      { src: "6.jpg", label: "أحب أمنياتي" },
+      { src: "7.jpg", label: "ختامًا" }
+    ];
+    const arDigits = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+    const toAr = n => String(n).replace(/\d/g, d => arDigits[d]);
+
+    let idx = 0;
+    const img = document.getElementById("pageImg");
+    const counter = document.getElementById("counter");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const viewer = document.getElementById("viewer");
+
+    function render() {
+      img.src = pages[idx].src;
+      img.alt = pages[idx].label;
+      counter.textContent = `${toAr(idx + 1)} / ${toAr(pages.length)} — ${pages[idx].label}`;
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === pages.length - 1;
+    }
+
+    prevBtn.addEventListener("click", () => { if (idx > 0) { idx--; render(); } });
+    nextBtn.addEventListener("click", () => { if (idx < pages.length - 1) { idx++; render(); } });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" && idx > 0) { idx--; render(); }
+      if (e.key === "ArrowLeft" && idx < pages.length - 1) { idx++; render(); }
+    });
+
+    let startX = 0;
+    viewer.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
+    viewer.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) < 40) return;
+      if (dx < 0 && idx < pages.length - 1) { idx++; render(); }
+      if (dx > 0 && idx > 0) { idx--; render(); }
+    }, { passive: true });
+
+    render();
+  </script>
+</body>
+</html>
